@@ -2,6 +2,8 @@ import type { FC, ReactNode } from "react";
 import { css } from "styled-system/css";
 import { hstack, vstack } from "styled-system/patterns";
 
+import { FileUpload } from "~/features/upload/_components/FileUpload";
+
 type Props = {
   children: ReactNode;
 };
@@ -14,7 +16,7 @@ export const MainLayout: FC<Props> = ({ children }) => {
           <h1 className={logoServiceName}>Iris</h1>
           <p className={logoServiceType}>Photobook</p>
         </hgroup>
-        <p className={pastelBiota}>Part of the pastel biota</p>
+        <FileUpload />
       </header>
       {children}
     </div>
@@ -67,9 +69,4 @@ const logoServiceType = css({
   color: "brand.background",
   fontWeight: "bold",
   lineHeight: "short",
-});
-
-const pastelBiota = css({
-  fontSize: "xs",
-  color: "brand.primary",
 });

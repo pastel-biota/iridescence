@@ -3,6 +3,7 @@ import {
   type HTMLAttributes,
   type ReactEventHandler,
   type ReactNode,
+  type RefObject,
   useEffect,
   useRef,
 } from "react";
@@ -15,6 +16,7 @@ type Props = {
   style: SystemStyleObject;
   href: string;
   tintColor?: string | undefined;
+  ref?: RefObject<HTMLDialogElement | null>;
 } & Omit<HTMLAttributes<HTMLDialogElement>, "className" | "onCancel" | "style">;
 
 export const OverlayLayout: FC<Props> = ({
@@ -22,6 +24,7 @@ export const OverlayLayout: FC<Props> = ({
   style,
   href,
   tintColor = "white",
+  ref: refFromProps,
   ...props
 }) => {
   const navigate = useNavigate();
@@ -52,7 +55,12 @@ export const OverlayLayout: FC<Props> = ({
   return (
     <dialog
       className={css(root, style)}
-      ref={ref}
+      ref={(elem) => {
+        ref.current = elem;
+        if (refFromProps !== undefined) {
+          refFromProps.current = elem;
+        }
+      }}
       onCancel={handleOnClose}
       {...props}
     >

@@ -26,6 +26,10 @@ export function jobInProgress(job: UploadJob): boolean {
   return job.status.status === "uploading";
 }
 
+export function jobHandled(job: UploadJob): boolean {
+  return ["done", "error"].includes(job.status.status);
+}
+
 export function beginUpload(job: UploadJob): UploadJob {
   return {
     ...job,

@@ -1,10 +1,9 @@
-import { useAtomValue } from "jotai";
-import { type ChangeEventHandler, useMemo } from "react";
+import { type ChangeEventHandler, useMemo, useRef } from "react";
 import { css } from "styled-system/css";
 import { flex, vstack } from "styled-system/patterns";
 
 import { InputFile } from "~/experts/dom/components/InputFile";
-import { uploadJobs, usePhotoUpload } from "~/features/upload/state";
+import { usePhotoUpload } from "~/features/upload/state";
 import { OverlayLayout } from "~/layouts/OverlayLayout";
 
 import type { Route } from "./+types/page";
@@ -17,10 +16,10 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export default function ImageUploadPage(_args: Route.MetaArgs) {
+  const ref = useRef<HTMLDialogElement | null>(null);
+
   const abort = useMemo(() => new AbortController(), []);
   const photoUpload = usePhotoUpload(abort.signal);
-
-  const uploadJobsValue = useAtomValue(uploadJobs);
 
   const handleCancel = (e: Event) => {
     // This pops until the dialog's onCancel without this
@@ -33,15 +32,12 @@ export default function ImageUploadPage(_args: Route.MetaArgs) {
       return;
     }
 
-    console.log(e.currentTarget.files.length);
-
-    for (const file of e.currentTarget.files) {
-      photoUpload.registerUpload(file);
-    }
+    photoUpload.registerUpload([...e.currentTarget.files]);
+    ref.current?.requestClose();
   };
 
   return (
-    <OverlayLayout style={root} href="/photos">
+    <OverlayLayout style={root} href="/photos" ref={ref}>
       <form className={form}>
         <label className={fileField}>
           <InputFile
@@ -61,13 +57,6 @@ export default function ImageUploadPage(_args: Route.MetaArgs) {
           <aside className={behaviorDescription}>
             複数のファイルを同時にアップロードできます。順番にアップロードされます
           </aside>
-          <code>
-            <pre
-              className={css({ fontFamily: "monospace", fontSize: "0.8em" })}
-            >
-              {JSON.stringify(uploadJobsValue, undefined, 2)}
-            </pre>
-          </code>
         </label>
       </form>
     </OverlayLayout>

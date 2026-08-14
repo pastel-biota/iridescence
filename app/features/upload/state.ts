@@ -1,6 +1,5 @@
 import { atom, useStore } from "jotai";
 import type { Store } from "jotai/vanilla/store";
-import { useEffect, useRef } from "react";
 
 import { tickUploadJob } from "./service";
 import { newJobForFile, type UploadJob } from "./types";
@@ -34,12 +33,11 @@ function applyChangeToStore(store: Store, changes: UploadJobChange[]) {
 
 export function usePhotoUpload(abort: AbortSignal) {
   const store = useStore();
-  const ref = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const registerUpload = (file: File) => {
+  const registerUploads = (file: File[]) => {
     const jobs = store.get(uploadJobs);
-    store.set(uploadJobs, [...jobs, newJobForFile(file)]);
-    startInterval();
+    store.set(uploadJobs, [...jobs, ...file.map(newJobForFile)]);
+    tickUpload();
   };
 
   const tickUpload = (): { processing: boolean } => {
@@ -48,6 +46,7 @@ export function usePhotoUpload(abort: AbortSignal) {
       abort,
       onLaterChange: (changes) => {
         applyChangeToStore(store, [changes]);
+        tickUpload();
       },
     });
 
@@ -56,31 +55,8 @@ export function usePhotoUpload(abort: AbortSignal) {
     return { processing: result.processing };
   };
 
-  const startInterval = () => {
-    if (ref.current !== null) {
-      return;
-    }
-
-    ref.current = setTimeout(() => {
-      const result = tickUpload();
-      ref.current = null;
-      if (result.processing) {
-        startInterval();
-      }
-    }, 200);
-  };
-
-  useEffect(() => {
-    return () => {
-      const timeout = ref.current;
-      if (timeout !== null) {
-        clearTimeout(timeout);
-      }
-    };
-  }, []);
-
   return {
-    registerUpload,
+    registerUpload: registerUploads,
     tickUpload,
   };
 }
