@@ -30,5 +30,5 @@ export const InputFile: FC<Props> = ({ onCancel, ...props }) => {
     };
   }, [onCancel]);
 
-  return <input ref={inputRef} type="file" accept {...props} />;
+  return <input ref={inputRef} type="file" {...props} />;
 };

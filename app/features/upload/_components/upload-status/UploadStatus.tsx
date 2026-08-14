@@ -23,7 +23,7 @@ const root = css({
   width: "auto",
   maxHeight: "40vh",
   p: "1em 1em",
-  _sm: {
+  sm: {
     right: "32px",
     width: "50vw",
     maxHeight: "30vh",

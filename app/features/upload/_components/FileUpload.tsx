@@ -79,7 +79,7 @@ const uploadStatus = css({
 
 const uploadingText = css({
   display: "none",
-  _sm: {
+  sm: {
     display: "inline",
   },
 });
