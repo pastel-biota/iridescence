@@ -101,14 +101,30 @@ export function ImageUploadDialog() {
             onChange={handleFileSelected}
           />
           <div className={border} />
-          <h2 className={panelTitle}>写真をアップロードします</h2>
+          <h2 className={panelTitle}>
+            写真を
+            <wbr />
+            アップロード
+            <wbr />
+            します
+          </h2>
           <p className={interactionDescription}>
-            こちらをクリックしてファイルを選択するか
-            <br />
-            ファイルをドロップしてください
+            こちらをクリックして
+            <wbr />
+            ファイルを選択するか
+            <wbr />
+            ファイルを
+            <wbr />
+            ドロップしてください
           </p>
           <aside className={behaviorDescription}>
-            複数のファイルを同時にアップロードできます。順番にアップロードされます
+            複数のファイルを同時に
+            <wbr />
+            アップロードできます。
+            <wbr />
+            順番にアップロード
+            <wbr />
+            されます
           </aside>
         </label>
       </form>
@@ -126,10 +142,15 @@ const root = css.raw({
 });
 
 const form = flex({
-  width: "80%",
-  height: "60%",
+  width: "95%",
+  height: "95%",
+  sm: {
+    width: "80%",
+    height: "60%",
+  },
   alignItems: "center",
   justifyContent: "center",
+  textAlign: "center",
 });
 
 const fileField = vstack({
@@ -187,6 +208,9 @@ const panelTitle = css({
   fontSize: "1.5em",
   color: "brand.background",
   lineHeight: "normal",
+  overflowWrap: "anywhere",
+  wordBreak: "keep-all",
+  whiteSpace: "nowrap",
 });
 
 const interactionDescription = css({
@@ -195,6 +219,9 @@ const interactionDescription = css({
   color: "brand.background",
   lineHeight: "normal",
   textAlign: "center",
+  overflowWrap: "anywhere",
+  wordBreak: "keep-all",
+  whiteSpace: "nowrap",
 });
 
 const behaviorDescription = css({
@@ -203,6 +230,9 @@ const behaviorDescription = css({
   color: "brand.identity",
   lineHeight: "normal",
   textAlign: "center",
+  overflowWrap: "anywhere",
+  wordBreak: "keep-all",
+  whiteSpace: "nowrap",
 });
 
 const actualInput = css({

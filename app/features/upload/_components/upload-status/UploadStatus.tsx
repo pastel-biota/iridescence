@@ -13,13 +13,19 @@ export const UploadStatus = () => {
 const root = css({
   position: "absolute",
   backgroundColor: "#ffffffdd",
-  p: "1em 1em",
   borderRadius: "8px",
   blur: "128px",
   backdropFilter: "blur(128px)",
-  width: "50vw",
-  right: "32px",
   zIndex: 1,
-  maxHeight: "30vh",
   overflowY: "scroll",
+  left: "8px",
+  right: "8px",
+  width: "auto",
+  maxHeight: "40vh",
+  p: "1em 1em",
+  _sm: {
+    right: "32px",
+    width: "50vw",
+    maxHeight: "30vh",
+  },
 });

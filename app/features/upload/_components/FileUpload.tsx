@@ -27,7 +27,7 @@ export const FileUpload = () => {
       {totalAmount > 0 && (
         <div className={`${statusSection} group`}>
           <div className={status}>
-            <span>アップロード中 ...</span>
+            <span className={uploadingText}>アップロード中 ...</span>
             <span>
               {uploadingAmount}
               <span className={total}>/{totalAmount}</span>
@@ -75,6 +75,13 @@ const uploadStatus = css({
   height: "0px",
   overflow: "visible",
   transition: "200ms display",
+});
+
+const uploadingText = css({
+  display: "none",
+  _sm: {
+    display: "inline",
+  },
 });
 
 const padding = css({
