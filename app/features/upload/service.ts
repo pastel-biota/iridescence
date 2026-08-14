@@ -1,5 +1,4 @@
-import { uploadFile } from "~/experts/xhr/upload-file";
-
+import { uploadFileToIris } from "./api";
 import type { UploadJobChange } from "./state";
 import {
   beginUpload,
@@ -64,7 +63,7 @@ function pickNextJob(currentUploads: number, jobs: UploadJob[]): string[] {
 
 function executeFileUpload(job: UploadJob, ctx: UploadJobContext): UploadJob {
   queueMicrotask(() => {
-    void uploadFile({
+    void uploadFileToIris({
       abort: ctx.abort,
       file: job.file,
       onProgress: ({ ratio }) => {
@@ -74,10 +73,10 @@ function executeFileUpload(job: UploadJob, ctx: UploadJobContext): UploadJob {
         });
       },
     })
-      .then(() => {
+      .then((conclusion) => {
         ctx.onLaterChange({
           id: job.id,
-          newJob: completeJob(job),
+          newJob: completeJob(job, conclusion),
         });
       })
       .catch((e: unknown) => {

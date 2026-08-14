@@ -10,6 +10,11 @@ export type UploadStatus =
   | { status: "done"; skipped: boolean }
   | { status: "error"; error: unknown };
 
+export type UploadConclusion = Extract<
+  UploadStatus,
+  { status: "done" | "error" }
+>;
+
 export function newJobForFile(file: File): UploadJob {
   return {
     id: Math.random().toString(),
@@ -44,11 +49,13 @@ export function progressOnJob(job: UploadJob, progress: number): UploadJob {
   };
 }
 
-export function completeJob(job: UploadJob): UploadJob {
+export function completeJob(
+  job: UploadJob,
+  conclusion: UploadConclusion,
+): UploadJob {
   return {
     ...job,
-    // TODO: Record proper value
-    status: { status: "done", skipped: false },
+    status: conclusion,
   };
 }
 
