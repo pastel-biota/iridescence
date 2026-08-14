@@ -1,5 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Provider as JotaiProvider } from "jotai";
 import type { FC, ReactNode } from "react";
+
+import { iridescenceStore } from "./state";
 
 function makeQueryClient(): QueryClient {
   return new QueryClient();
@@ -27,6 +30,8 @@ export const Provider: FC<{ children: ReactNode }> = ({ children }) => {
   const queryClient = getQueryClient();
 
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <JotaiProvider store={iridescenceStore}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </JotaiProvider>
   );
 };
