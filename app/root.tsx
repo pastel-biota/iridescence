@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/root";
 import stylesheet from "./app.css?url";
+import { Dialogs } from "./dialog";
 import { Provider } from "./provider";
 
 export const links: Route.LinksFunction = () => [
@@ -40,7 +41,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <Provider>{children}</Provider>
+        <Provider>
+          {children}
+          <Dialogs />
+        </Provider>
         <ScrollRestoration />
         <Scripts />
       </body>

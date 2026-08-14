@@ -1,25 +1,24 @@
+import { useAtom } from "jotai";
 import { type ChangeEventHandler, useMemo, useRef } from "react";
 import { css } from "styled-system/css";
 import { flex, vstack } from "styled-system/patterns";
 
 import { InputFile } from "~/experts/dom/components/InputFile";
 import { usePhotoUpload } from "~/features/upload/state";
-import { OverlayLayout } from "~/layouts/OverlayLayout";
+import { DialogLayout } from "~/layouts/DialogLayout";
 
-import type { Route } from "./+types/page";
+import { imageUploadDialogOpenAtom } from "./state";
 
-export function meta(_args: Route.MetaArgs) {
-  return [
-    { property: "og:title", content: "Iris // Photobook" },
-    { property: "og:type", content: "website" },
-  ];
-}
-
-export default function ImageUploadPage(_args: Route.MetaArgs) {
+export function ImageUploadDialog() {
   const ref = useRef<HTMLDialogElement | null>(null);
+  const [open, setOpen] = useAtom(imageUploadDialogOpenAtom);
 
   const abort = useMemo(() => new AbortController(), []);
   const photoUpload = usePhotoUpload(abort.signal);
+
+  const handleClose = () => {
+    setOpen(false);
+  };
 
   const handleCancel = (e: Event) => {
     // This pops until the dialog's onCancel without this
@@ -36,8 +35,10 @@ export default function ImageUploadPage(_args: Route.MetaArgs) {
     ref.current?.requestClose();
   };
 
+  console.log("Parent Render: ", { open });
+
   return (
-    <OverlayLayout style={root} href="/photos" ref={ref}>
+    <DialogLayout open={open} onClose={handleClose} style={root} ref={ref}>
       <form className={form}>
         <label className={fileField}>
           <InputFile
@@ -59,7 +60,7 @@ export default function ImageUploadPage(_args: Route.MetaArgs) {
           </aside>
         </label>
       </form>
-    </OverlayLayout>
+    </DialogLayout>
   );
 }
 
