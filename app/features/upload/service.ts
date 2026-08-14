@@ -10,7 +10,7 @@ import {
   type UploadJob,
 } from "./types";
 
-const CONCURRENCY_MAX = 6;
+const CONCURRENCY_MAX = 5;
 
 export type NotifyUploadJobChange = (change: UploadJobChange) => void;
 
@@ -57,7 +57,7 @@ function pickNextJob(currentUploads: number, jobs: UploadJob[]): string[] {
   const pickable = CONCURRENCY_MAX - currentUploads;
   return jobs
     .filter(jobWaiting)
-    .slice(0, pickable - 1)
+    .slice(0, pickable)
     .map((job) => job.id);
 }
 

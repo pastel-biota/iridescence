@@ -2,7 +2,7 @@ import { atom, useStore } from "jotai";
 import type { Store } from "jotai/vanilla/store";
 
 import { tickUploadJob } from "./service";
-import { newJobForFile, type UploadJob } from "./types";
+import { jobInProgress, newJobForFile, type UploadJob } from "./types";
 
 export const uploadJobs = atom<UploadJob[]>([]);
 
@@ -36,7 +36,13 @@ export function usePhotoUpload(abort: AbortSignal) {
 
   const registerUploads = (file: File[]) => {
     const jobs = store.get(uploadJobs);
-    store.set(uploadJobs, [...jobs, ...file.map(newJobForFile)]);
+
+    if (jobs.filter(jobInProgress).length === 0) {
+      store.set(uploadJobs, file.map(newJobForFile));
+    } else {
+      store.set(uploadJobs, [...jobs, ...file.map(newJobForFile)]);
+    }
+
     tickUpload();
   };
 

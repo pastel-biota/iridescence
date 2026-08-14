@@ -43,6 +43,7 @@ const root = vstack({
 
 const header = hstack({
   width: "100%",
+  alignItems: "start",
   justifyContent: "space-between",
   paddingX: {
     base: 16,

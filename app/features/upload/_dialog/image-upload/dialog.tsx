@@ -1,5 +1,10 @@
 import { useAtom } from "jotai";
-import { type ChangeEventHandler, useMemo, useRef } from "react";
+import {
+  type ChangeEventHandler,
+  type DragEventHandler,
+  useMemo,
+  useRef,
+} from "react";
 import { css } from "styled-system/css";
 import { flex, vstack } from "styled-system/patterns";
 
@@ -15,6 +20,51 @@ export function ImageUploadDialog() {
 
   const abort = useMemo(() => new AbortController(), []);
   const photoUpload = usePhotoUpload(abort.signal);
+
+  const handleDropOver: DragEventHandler = (e) => {
+    const fileItems = [...e.dataTransfer.items].filter(
+      (item) => item.kind === "file",
+    );
+    if (fileItems.length > 0) {
+      e.preventDefault();
+      if (fileItems.some((item) => item.type.startsWith("image/"))) {
+        e.dataTransfer.dropEffect = "copy";
+      } else {
+        e.dataTransfer.dropEffect = "none";
+      }
+    }
+  };
+
+  const handleDrop: DragEventHandler = (e) => {
+    const files = [...e.dataTransfer.items]
+      .filter((item) => item.kind === "file")
+      .map((item) => item.getAsFile())
+      .filter((item): item is File => item !== null);
+
+    const images = files.filter((file) => file.type.startsWith("image/"));
+
+    if (images.length === 0) {
+      return;
+    }
+
+    e.preventDefault();
+
+    if (images.length < files.length) {
+      const acknowledged = confirm(
+        `ドロップされたファイル (${files.length.toString()} 個) の中に画像ではないファイルが含まれていました。` +
+          "RAW 画像など image/* MIME タイプ以外のファイルは処理できません。\n" +
+          "\n" +
+          `ドロップされたうち、${images.length.toString()} 個の画像ファイルのみ追加しますか?`,
+      );
+
+      if (!acknowledged) {
+        return;
+      }
+    }
+
+    photoUpload.registerUpload(images);
+    ref.current?.requestClose();
+  };
 
   const handleClose = () => {
     setOpen(false);
@@ -35,12 +85,14 @@ export function ImageUploadDialog() {
     ref.current?.requestClose();
   };
 
-  console.log("Parent Render: ", { open });
-
   return (
     <DialogLayout open={open} onClose={handleClose} style={root} ref={ref}>
       <form className={form}>
-        <label className={fileField}>
+        <label
+          className={fileField}
+          onDragOver={handleDropOver}
+          onDrop={handleDrop}
+        >
           <InputFile
             className={actualInput}
             onCancel={handleCancel}

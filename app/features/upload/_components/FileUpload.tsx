@@ -1,10 +1,11 @@
 import { atom, useAtomValue, useSetAtom } from "jotai";
 import { css } from "styled-system/css";
-import { hstack } from "styled-system/patterns";
+import { hstack, vstack } from "styled-system/patterns";
 
 import { imageUploadDialogOpenAtom } from "../_dialog/image-upload/state";
 import { uploadJobs } from "../state";
 import { jobHandled } from "../types";
+import { UploadStatus } from "./upload-status/UploadStatus";
 
 const uploadingAmountAtom = atom(
   (get) => get(uploadJobs).filter(jobHandled).length,
@@ -17,8 +18,6 @@ export const FileUpload = () => {
 
   const uploadDialogOpen = useSetAtom(imageUploadDialogOpenAtom);
 
-  const cond = useAtomValue(uploadJobs);
-
   const handleClick = () => {
     uploadDialogOpen(true);
   };
@@ -26,26 +25,17 @@ export const FileUpload = () => {
   return (
     <div className={root}>
       {totalAmount > 0 && (
-        <div className={status}>
-          <span>アップロード中 ...</span>
-          <span>
-            {uploadingAmount}
-            <span className={total}>/{totalAmount}</span>
-          </span>
-          <div
-            className={css({
-              width: "30vw",
-              height: "20vw",
-              position: "absolute",
-              right: "16px",
-              bottom: "16px",
-              p: "16px",
-              backgroundColor: "#fff9",
-              zIndex: 1,
-              overflow: "scroll",
-            })}
-          >
-            <pre>{JSON.stringify(cond, undefined, 2)}</pre>
+        <div className={`${statusSection} group`}>
+          <div className={status}>
+            <span>アップロード中 ...</span>
+            <span>
+              {uploadingAmount}
+              <span className={total}>/{totalAmount}</span>
+            </span>
+          </div>
+          <div className={`peer ${padding}`} />
+          <div className={uploadStatus}>
+            <UploadStatus />
           </div>
         </div>
       )}
@@ -56,16 +46,40 @@ export const FileUpload = () => {
   );
 };
 
-const root = hstack({});
+const root = hstack({
+  alignItems: "start",
+});
+
+const statusSection = vstack({
+  gap: "0",
+});
 
 const status = hstack({
   border: "1px solid {colors.brand.background}",
-  color: "colors.brand.background",
+  color: "brand.identity",
   px: "1.5em",
   py: "0.75em",
   borderRadius: "4px",
   fontFamily: "ja",
   lineHeight: "none",
+});
+
+const uploadStatus = css({
+  _groupHover: {
+    display: "block",
+  },
+  _peerHover: {
+    display: "block",
+  },
+  display: "none",
+  height: "0px",
+  overflow: "visible",
+  transition: "200ms display",
+});
+
+const padding = css({
+  paddingTop: "16px",
+  backgroundColor: "white",
 });
 
 const addButton = css({
