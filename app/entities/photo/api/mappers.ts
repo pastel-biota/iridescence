@@ -2,12 +2,7 @@ import z from "zod/v4";
 
 import type { components } from "~/api/iris/schema";
 import { getImageServeUrl } from "~/api/iris/url";
-import type {
-  ImageMeta,
-  Photo,
-  PhotoProperties,
-  PhotoReference,
-} from "~/entities/photo/model";
+import type { ImageMeta, Photo, PhotoProperties } from "~/entities/photo/model";
 import { mapObject } from "~/lib/data/map-object";
 
 export function mapPhoto(photo: components["schemas"]["PhotoScheme"]): Photo {
@@ -19,18 +14,7 @@ export function mapPhoto(photo: components["schemas"]["PhotoScheme"]): Photo {
     shotTime: new Date(photo.shot_datetime),
     properties: photoProperties.safeParse(photo.properties).data,
     representativeColor: photo.representative_color,
-  };
-}
-
-export function mapPhotoReference(
-  photo: components["schemas"]["PhotoReferenceSchema"],
-): PhotoReference {
-  return {
-    id: photo.id,
-    representativeColor: photo.representative_color,
-    images: mapObject(photo.images, (key, image) =>
-      mapImageReference(photo.id, key, image),
-    ),
+    tags: photo.tags,
   };
 }
 

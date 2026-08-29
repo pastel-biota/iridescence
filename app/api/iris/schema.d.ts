@@ -90,6 +90,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/photos/meta": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Modify the photo's metadata by replacing it with the provided JSON
+     * @description The provided JSON payload will be first parsed into the internal representation of the photo
+     *     metadata, and then save to the replacement. Due to this nature of the process the result photo
+     *     metadata might not exactly match to the provided JSON payload.
+     */
+    put: operations["update_photo_meta"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/photos/sync/{name}": {
     parameters: {
       query?: never;
@@ -172,6 +194,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve registered tags and tag groups. */
+    get: operations["get_tags"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -208,12 +247,14 @@ export interface components {
        *     as not found hashes will not be included.
        */
       photos: {
-        [key: string]: components["schemas"]["PhotoReferenceSchema"];
+        [key: string]: components["schemas"]["PhotoScheme"];
       };
     };
+    /** @description An opaque cursor returned by the previous photos list response */
+    GetPhotosListCursor: string;
     GetPhotosListResponse: {
-      next_cursor?: null | components["schemas"]["Identifier"];
-      photos: components["schemas"]["PhotoReferenceSchema"][];
+      next_cursor?: null | components["schemas"]["GetPhotosListCursor"];
+      photos: components["schemas"]["PhotoScheme"][];
       /** Format: int32 */
       total_count: number;
     };
@@ -248,22 +289,8 @@ export interface components {
     NewPhotoResponse: {
       photo: components["schemas"]["PhotoScheme"];
     };
-    PhotoReferenceSchema: {
-      federator?: null | components["schemas"]["EntityName"];
-      id: components["schemas"]["Identifier"];
-      images: {
-        [key: string]: components["schemas"]["ImageMetaScheme"];
-      };
-      /** Format: int32 */
-      month: number;
-      original_sha256: string;
-      representative_color: string;
-      shot_time: string;
-      tags: {
-        [key: string]: string[];
-      };
-      /** Format: int32 */
-      year: number;
+    PhotoMetaModifyResponse: {
+      photo: components["schemas"]["PhotoScheme"];
     };
     PhotoScheme: {
       federator?: null | components["schemas"]["EntityName"];
@@ -285,9 +312,7 @@ export interface components {
       /** @example #123456 */
       representative_color: string;
       shot_datetime: string;
-      tags: {
-        [key: string]: string[];
-      };
+      tags: components["schemas"]["TagIdentifier"][];
     };
     PropertiesSchema: {
       /**
@@ -341,7 +366,7 @@ export interface components {
          *     as not found hashes will not be included.
          */
         photos: {
-          [key: string]: components["schemas"]["PhotoReferenceSchema"];
+          [key: string]: components["schemas"]["PhotoScheme"];
         };
       };
       /** @example okay */
@@ -349,8 +374,8 @@ export interface components {
     };
     SuccessfulResponse_GetPhotosListResponse: {
       response: {
-        next_cursor?: null | components["schemas"]["Identifier"];
-        photos: components["schemas"]["PhotoReferenceSchema"][];
+        next_cursor?: null | components["schemas"]["GetPhotosListCursor"];
+        photos: components["schemas"]["PhotoScheme"][];
         /** Format: int32 */
         total_count: number;
       };
@@ -378,6 +403,13 @@ export interface components {
       /** @example okay */
       status: string;
     };
+    SuccessfulResponse_PhotoMetaModifyResponse: {
+      response: {
+        photo: components["schemas"]["PhotoScheme"];
+      };
+      /** @example okay */
+      status: string;
+    };
     SuccessfulResponse_ReprocessResponse: {
       /** @default null */
       response: unknown;
@@ -389,7 +421,35 @@ export interface components {
       /** @example okay */
       status: string;
     };
+    SuccessfulResponse_TagRegistryResponse: {
+      response: {
+        tag_groups: components["schemas"]["TagGroupDescriptionScheme"][];
+        tags: components["schemas"]["TagDescriptionScheme"][];
+      };
+      /** @example okay */
+      status: string;
+    };
     SyncResponse: Record<string, never>;
+    TagDescriptionScheme: {
+      display: string;
+      group_display?: string | null;
+      ident: string;
+      segments: [string, string];
+    };
+    TagGroupDescriptionScheme: {
+      display: string;
+      name: string;
+    };
+    /**
+     * @example rating/4
+     * @example rating/5
+     * @example location/park
+     */
+    TagIdentifier: string;
+    TagRegistryResponse: {
+      tag_groups: components["schemas"]["TagGroupDescriptionScheme"][];
+      tags: components["schemas"]["TagDescriptionScheme"][];
+    };
   };
   responses: never;
   parameters: never;
@@ -473,10 +533,12 @@ export interface operations {
   get_photos_list: {
     parameters: {
       query?: {
-        /** @description The pagination cursor - retrieves from beginning */
+        /** @description An opaque cursor returned by the previous response */
         cursor?: string | null;
         /** @description the default is 50 */
         size?: number | null;
+        /** @description The tags attached to the photo */
+        tags?: components["schemas"]["TagIdentifier"][] | null;
       };
       header?: never;
       path?: never;
@@ -569,6 +631,46 @@ export interface operations {
         };
       };
       /** @description The parameter/body was invalid */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClientError"];
+        };
+      };
+    };
+  };
+  update_photo_meta: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PhotoScheme"];
+      };
+    };
+    responses: {
+      /** @description The photo was modified successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuccessfulResponse_PhotoMetaModifyResponse"];
+        };
+      };
+      /** @description All defined images were already creted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The provided photo meta JSON cannot be used for the update */
       400: {
         headers: {
           [name: string]: unknown;
@@ -736,6 +838,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ClientError"];
+        };
+      };
+    };
+  };
+  get_tags: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The user has been successfully logged in and the session is issued */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuccessfulResponse_TagRegistryResponse"];
         };
       };
     };

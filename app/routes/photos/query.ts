@@ -1,5 +1,5 @@
 import { irisQuery } from "~/api/iris/client";
-import { mapPhotoReference } from "~/entities/photo/api/mappers";
+import { mapPhoto } from "~/entities/photo/api/mappers";
 
 export function usePhotoList() {
   return irisQuery.useInfiniteQuery(
@@ -10,7 +10,7 @@ export function usePhotoList() {
       pageParamName: "cursor",
       select: (data) => ({
         pages: data.pages.map((page) => ({
-          photos: page.response.photos.map((photo) => mapPhotoReference(photo)),
+          photos: page.response.photos.map((photo) => mapPhoto(photo)),
           totalCount: page.response.total_count,
         })),
         pageParams: data.pageParams,

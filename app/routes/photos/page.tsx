@@ -3,7 +3,7 @@ import { Outlet } from "react-router";
 import { css } from "styled-system/css";
 
 import { IRIDESCENCE_BASE_URL } from "~/configs/client";
-import type { PhotoReference } from "~/entities/photo/model";
+import type { Photo } from "~/entities/photo/model";
 import { PhotoGrid } from "~/features/tile/components/PhotoGrid/PhotoGrid";
 import { MainLayout } from "~/layouts/MainLayout";
 
@@ -35,7 +35,7 @@ export default function Index() {
   }, [fetchNextPage]);
 
   const handlePhotoShiftClick = useCallback(
-    (photo: PhotoReference) => {
+    (photo: Photo) => {
       togglePhoto(photo.id);
     },
     [togglePhoto],

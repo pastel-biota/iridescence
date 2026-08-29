@@ -4,14 +4,14 @@ import { css } from "styled-system/css";
 import { grid } from "styled-system/patterns";
 
 import { PhotoTile } from "~/entities/photo/components/PhotoTile/PhotoTile";
-import { type PhotoReference } from "~/entities/photo/model";
+import { type Photo } from "~/entities/photo/model";
 import { useBasedOnResize } from "~/lib/use-on-resize";
 
 type Props = {
-  photos: PhotoReference[];
+  photos: Photo[];
   totalCount: number;
   onMoreRequested: () => void;
-  onShiftClick?: (photo: PhotoReference) => void;
+  onShiftClick?: (photo: Photo) => void;
   selected?: Set<string>;
 };
 

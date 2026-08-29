@@ -91,7 +91,7 @@
           {
             "name": "cursor",
             "in": "query",
-            "description": "The pagination cursor - retrieves from beginning",
+            "description": "An opaque cursor returned by the previous response",
             "required": false,
             "schema": {
               "type": ["string", "null"]
@@ -106,6 +106,18 @@
               "type": ["integer", "null"],
               "format": "int32",
               "minimum": 0
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "The tags attached to the photo",
+            "required": false,
+            "schema": {
+              "type": ["array", "null"],
+              "items": {
+                "$ref": "#/components/schemas/TagIdentifier"
+              }
             }
           }
         ],
@@ -216,6 +228,56 @@
           },
           "400": {
             "description": "The parameter/body was invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_header": []
+          },
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/photos/meta": {
+      "put": {
+        "summary": "Modify the photo's metadata by replacing it with the provided JSON",
+        "description": "The provided JSON payload will be first parsed into the internal representation of the photo\nmetadata, and then save to the replacement. Due to this nature of the process the result photo\nmetadata might not exactly match to the provided JSON payload.",
+        "operationId": "update_photo_meta",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoScheme"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The photo was modified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessfulResponse_PhotoMetaModifyResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "All defined images were already creted"
+          },
+          "400": {
+            "description": "The provided photo meta JSON cannot be used for the update",
             "content": {
               "application/json": {
                 "schema": {
@@ -446,6 +508,24 @@
           }
         }
       }
+    },
+    "/tags": {
+      "get": {
+        "summary": "Retrieve registered tags and tag groups.",
+        "operationId": "get_tags",
+        "responses": {
+          "200": {
+            "description": "The user has been successfully logged in and the session is issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessfulResponse_TagRegistryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -508,13 +588,17 @@
             "type": "object",
             "description": "The map of found hashes and corresponding photos.\nNote that this map does not necessarily include all hashes specified,\nas not found hashes will not be included.",
             "additionalProperties": {
-              "$ref": "#/components/schemas/PhotoReferenceSchema"
+              "$ref": "#/components/schemas/PhotoScheme"
             },
             "propertyNames": {
               "type": "string"
             }
           }
         }
+      },
+      "GetPhotosListCursor": {
+        "type": "string",
+        "description": "An opaque cursor returned by the previous photos list response"
       },
       "GetPhotosListResponse": {
         "type": "object",
@@ -526,14 +610,14 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Identifier"
+                "$ref": "#/components/schemas/GetPhotosListCursor"
               }
             ]
           },
           "photos": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PhotoReferenceSchema"
+              "$ref": "#/components/schemas/PhotoScheme"
             }
           },
           "total_count": {
@@ -612,70 +696,12 @@
           }
         }
       },
-      "PhotoReferenceSchema": {
+      "PhotoMetaModifyResponse": {
         "type": "object",
-        "required": [
-          "id",
-          "year",
-          "month",
-          "original_sha256",
-          "images",
-          "tags",
-          "shot_time",
-          "representative_color"
-        ],
+        "required": ["photo"],
         "properties": {
-          "federator": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/EntityName"
-              }
-            ]
-          },
-          "id": {
-            "$ref": "#/components/schemas/Identifier"
-          },
-          "images": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/ImageMetaScheme"
-            },
-            "propertyNames": {
-              "type": "string"
-            }
-          },
-          "month": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "original_sha256": {
-            "type": "string"
-          },
-          "representative_color": {
-            "type": "string"
-          },
-          "shot_time": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "propertyNames": {
-              "type": "string"
-            }
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
+          "photo": {
+            "$ref": "#/components/schemas/PhotoScheme"
           }
         }
       },
@@ -733,15 +759,9 @@
             "type": "string"
           },
           "tags": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "propertyNames": {
-              "type": "string"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagIdentifier"
             }
           }
         }
@@ -829,7 +849,7 @@
                 "type": "object",
                 "description": "The map of found hashes and corresponding photos.\nNote that this map does not necessarily include all hashes specified,\nas not found hashes will not be included.",
                 "additionalProperties": {
-                  "$ref": "#/components/schemas/PhotoReferenceSchema"
+                  "$ref": "#/components/schemas/PhotoScheme"
                 },
                 "propertyNames": {
                   "type": "string"
@@ -857,14 +877,14 @@
                     "type": "null"
                   },
                   {
-                    "$ref": "#/components/schemas/Identifier"
+                    "$ref": "#/components/schemas/GetPhotosListCursor"
                   }
                 ]
               },
               "photos": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/PhotoReferenceSchema"
+                  "$ref": "#/components/schemas/PhotoScheme"
                 }
               },
               "total_count": {
@@ -937,6 +957,25 @@
           }
         }
       },
+      "SuccessfulResponse_PhotoMetaModifyResponse": {
+        "type": "object",
+        "required": ["status", "response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["photo"],
+            "properties": {
+              "photo": {
+                "$ref": "#/components/schemas/PhotoScheme"
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "example": "okay"
+          }
+        }
+      },
       "SuccessfulResponse_ReprocessResponse": {
         "type": "object",
         "required": ["status", "response"],
@@ -963,15 +1002,104 @@
           }
         }
       },
+      "SuccessfulResponse_TagRegistryResponse": {
+        "type": "object",
+        "required": ["status", "response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["tags", "tag_groups"],
+            "properties": {
+              "tag_groups": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TagGroupDescriptionScheme"
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TagDescriptionScheme"
+                }
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "example": "okay"
+          }
+        }
+      },
       "SyncResponse": {
         "type": "object"
+      },
+      "TagDescriptionScheme": {
+        "type": "object",
+        "required": ["ident", "segments", "display"],
+        "properties": {
+          "display": {
+            "type": "string"
+          },
+          "group_display": {
+            "type": ["string", "null"]
+          },
+          "ident": {
+            "type": "string"
+          },
+          "segments": {
+            "type": "array",
+            "items": false,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "TagGroupDescriptionScheme": {
+        "type": "object",
+        "required": ["name", "display"],
+        "properties": {
+          "display": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "TagIdentifier": {
+        "type": "string",
+        "examples": ["rating/4", "rating/5", "location/park"]
+      },
+      "TagRegistryResponse": {
+        "type": "object",
+        "required": ["tags", "tag_groups"],
+        "properties": {
+          "tag_groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagGroupDescriptionScheme"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagDescriptionScheme"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
       "session_cookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "session_id"
+        "name": "iris-secret"
       },
       "session_header": {
         "type": "http",

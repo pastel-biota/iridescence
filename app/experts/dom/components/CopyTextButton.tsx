@@ -17,6 +17,7 @@ export const CopyTextButton: FC<Props> = ({
   const [_copied, setCopied] = useState(false);
 
   const handleClick = () => {
+    console.log(textToCopy);
     void navigator.clipboard.writeText(textToCopy);
     setCopied(true);
   };

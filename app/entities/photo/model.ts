@@ -4,12 +4,7 @@ export type Photo = {
   representativeColor: string;
   shotTime: Date;
   properties: PhotoProperties | undefined;
-};
-
-export type PhotoReference = {
-  id: string;
-  representativeColor: string;
-  images: Record<string, ImageMeta>;
+  tags: string[];
 };
 
 export type ImageMeta = {

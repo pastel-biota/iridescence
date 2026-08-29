@@ -12,15 +12,15 @@ import { hstack } from "styled-system/patterns";
 import { usePhotoDetail } from "~/entities/photo/api/query";
 import {
   getImageBySize,
+  type Photo,
   type PhotoProperties,
-  type PhotoReference,
 } from "~/entities/photo/model";
 import { TILE_VIEW_TRANSITION_NAME } from "~/features/tile/style";
 import { useViewTransitionFlags } from "~/lib/view-transition";
 
 type Props = {
-  photo: PhotoReference;
-  onShiftClick?: (photo: PhotoReference) => void;
+  photo: Photo;
+  onShiftClick?: (photo: Photo) => void;
   selected?: boolean;
 };
 

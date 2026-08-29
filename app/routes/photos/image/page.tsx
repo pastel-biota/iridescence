@@ -10,6 +10,7 @@ import { LocationProperty } from "~/entities/photo/components/LocationProperty";
 import { PropertyValue } from "~/entities/photo/components/PropertyValue";
 import { getImageBySize } from "~/entities/photo/model";
 import { CopyTextButton } from "~/experts/dom/components/CopyTextButton";
+import { TagLabel } from "~/features/tags/components/TagLabel";
 import { TILE_VIEW_TRANSITION_NAME } from "~/features/tile/style";
 import { useViewTransitionFlags } from "~/lib/view-transition";
 
@@ -140,6 +141,21 @@ export default function ImageDetailPage({
             <time className={dateTime} dateTime={photo.shotTime.toISOString()}>
               {getYMDText(photo.shotTime)}
             </time>
+            <ul
+              className={hstack({
+                gap: 4,
+                flexWrap: "wrap",
+                alignItems: "start",
+              })}
+            >
+              {photo.tags.map((tag) => (
+                <TagLabel
+                  tag={tag}
+                  key={tag}
+                  tintColor={photo.representativeColor}
+                />
+              ))}
+            </ul>
             <p className={idSection}>
               <span className={idLabel}>ID</span>
               <span className={idText}>{photo.id}</span>
