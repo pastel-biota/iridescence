@@ -30,12 +30,8 @@ export const DialogLayout: FC<Props> = ({
 }) => {
   const ref = useRef<HTMLDialogElement>(null);
 
-  console.log("Render: ", { open });
-
   useEffect(() => {
     const dialog = ref.current;
-
-    console.log({ open });
 
     if (open) {
       dialog?.showModal();

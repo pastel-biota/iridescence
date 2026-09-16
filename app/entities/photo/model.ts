@@ -63,3 +63,30 @@ export function getImageBySize(
 
   return desirableImage;
 }
+
+export type ImageRenderOption = {
+  image: string;
+  fallbackColor: string;
+};
+
+export function getImageRenderOptionBySize(
+  photo: Photo,
+  preferredSize: number,
+): ImageRenderOption | null {
+  const selectedImage = getImageBySize(photo.images, preferredSize);
+  if (selectedImage == null) {
+    return selectedImage;
+  }
+
+  return getImageRenderOption(photo, selectedImage);
+}
+
+export function getImageRenderOption(
+  photo: Photo,
+  imageMeta: ImageMeta,
+): ImageRenderOption {
+  return {
+    image: imageMeta.imageUrl,
+    fallbackColor: photo.representativeColor,
+  };
+}

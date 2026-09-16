@@ -1,4 +1,5 @@
 import { type FC } from "react";
+import { Link } from "react-router";
 import { flex, hstack } from "styled-system/patterns";
 
 import { type TagDescriptions, useTags } from "../query";
@@ -24,14 +25,15 @@ export const TagLabel: FC<Props> = ({ tag, tintColor }) => {
   }
 
   return (
-    <span
+    <Link
+      to={`/t/${matchedTag.segments[0]}/${matchedTag.segments[1]}`}
       className={root}
       style={tintColor ? { "--c-tint-color": tintColor } : undefined}
       title={tag}
     >
       <span className={groupName}>{matchedTag.groupDisplay}</span>
       <span className={tagName}>{matchedTag.display}</span>
-    </span>
+    </Link>
   );
 };
 

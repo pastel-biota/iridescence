@@ -73,7 +73,7 @@ export default function ImageDetailPage({
     ...photoDetailQuery(id),
     initialData: loaderData,
   });
-  const { onPage } = useViewTransitionFlags(`/photos/${id}`);
+  const { onPage } = useViewTransitionFlags(`.`);
   const navigate = useNavigate();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -102,12 +102,7 @@ export default function ImageDetailPage({
 
   return (
     <dialog className={root} ref={ref} onCancel={handleOnClose}>
-      <Link
-        to="/photos"
-        className={overlayLink}
-        viewTransition
-        preventScrollReset
-      >
+      <Link to=".." className={overlayLink} viewTransition preventScrollReset>
         <div
           className={overlay}
           style={{

@@ -1,15 +1,22 @@
-import { useMatch, useViewTransitionState } from "react-router";
+import {
+  useLocation,
+  useResolvedPath,
+  useViewTransitionState,
+} from "react-router";
 
-export function useViewTransitionFlags(targetPage: string) {
-  const isOnTargetPage = useMatch(targetPage);
+export function useViewTransitionFlags(to: string) {
+  const { pathname: targetPage } = useResolvedPath(to);
+  const { pathname: current } = useLocation();
+
   const transitioning = useViewTransitionState(targetPage);
-
   if (!transitioning) {
     return { onPage: false, offPage: false };
   }
 
+  const entering = targetPage === current;
+
   return {
-    onPage: isOnTargetPage != null,
-    offPage: isOnTargetPage == null,
+    onPage: entering,
+    offPage: !entering,
   };
 }

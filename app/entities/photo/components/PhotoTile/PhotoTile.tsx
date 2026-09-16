@@ -3,6 +3,7 @@ import {
   type MouseEventHandler,
   type ReactNode,
   useCallback,
+  useMemo,
   useState,
 } from "react";
 import { Link } from "react-router";
@@ -27,10 +28,13 @@ type Props = {
 export const PhotoTile: FC<Props> = ({ onShiftClick, photo, selected }) => {
   const [hovered, setHovered] = useState(false);
   const photoDetail = usePhotoDetail(photo.id, hovered);
-  const { offPage } = useViewTransitionFlags(`/photos/${photo.id}`);
+  const { offPage } = useViewTransitionFlags(`./${photo.id}`);
 
-  const thumbnail = getImageBySize(photo.images, 320);
-  const icon = getImageBySize(photo.images, 80);
+  const thumbnail = useMemo(
+    () => getImageBySize(photo.images, 320),
+    [photo.images],
+  );
+  const icon = useMemo(() => getImageBySize(photo.images, 80), [photo.images]);
 
   const handleTileClick: MouseEventHandler<HTMLAnchorElement> = useCallback(
     (e) => {
@@ -49,7 +53,7 @@ export const PhotoTile: FC<Props> = ({ onShiftClick, photo, selected }) => {
   return (
     <Link
       className="group"
-      to={`/photos/${photo.id}`}
+      to={`./${photo.id}`}
       viewTransition
       preventScrollReset
       onClick={handleTileClick}

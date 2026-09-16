@@ -1,11 +1,17 @@
 import { irisQuery } from "~/api/iris/client";
 import { mapPhoto } from "~/entities/photo/api/mappers";
 
-export function usePhotoList() {
+export function usePhotoList(tagIdent: string) {
   return irisQuery.useInfiniteQuery(
     "get",
     "/photos",
-    {},
+    {
+      params: {
+        query: {
+          tags: [tagIdent],
+        },
+      },
+    },
     {
       pageParamName: "cursor",
       select: (data) => ({

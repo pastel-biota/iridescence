@@ -351,6 +351,8 @@ export interface components {
     };
     /** @default null */
     ReprocessResponse: unknown;
+    /** @enum {string} */
+    SortOrderSchema: "shot-time" | "random";
     SuccessfulResponse_GetPhotoMetaResponse: {
       response: {
         photo: components["schemas"]["PhotoScheme"];
@@ -539,6 +541,8 @@ export interface operations {
         size?: number | null;
         /** @description The tags attached to the photo */
         tags?: components["schemas"]["TagIdentifier"][] | null;
+        /** @description The sort method. */
+        order?: null | components["schemas"]["SortOrderSchema"];
       };
       header?: never;
       path?: never;

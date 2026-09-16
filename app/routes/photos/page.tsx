@@ -1,16 +1,15 @@
 import { useCallback } from "react";
 import { Outlet } from "react-router";
-import { css } from "styled-system/css";
 
 import { IRIDESCENCE_BASE_URL } from "~/configs/client";
-import type { Photo } from "~/entities/photo/model";
-import { PhotoGrid } from "~/features/tile/components/PhotoGrid/PhotoGrid";
-import { MainLayout } from "~/layouts/MainLayout";
+import { PhotoShowCase } from "~/features/photo/components/PhotoShowcase/PhotoShowcase";
+import {
+  flattenPhotoListPages,
+  usePhotoList,
+} from "~/features/photo/query/photo-list";
+import { PictureGalleryLayout } from "~/layouts/PictureGalleryLayout";
 
-import { SelectedPhotos } from "./_components/SelectedPhotos";
 import type { Route } from "./+types/page";
-import { usePhotoList } from "./query";
-import { useSelectedPhotos } from "./state";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -26,51 +25,27 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export default function Index() {
-  const { photos: selectedPhotos, togglePhoto } = useSelectedPhotos();
-
   const { data, fetchNextPage } = usePhotoList();
 
   const handleMore = useCallback(() => {
     void fetchNextPage();
   }, [fetchNextPage]);
 
-  const handlePhotoShiftClick = useCallback(
-    (photo: Photo) => {
-      togglePhoto(photo.id);
-    },
-    [togglePhoto],
-  );
-
-  const photos = data?.pages.flatMap((page) => page.photos);
-  const totalCount = data?.pages.reduce(
-    (currentMax, page): number => Math.max(currentMax, page.totalCount),
-    0,
-  );
+  const photos = data && flattenPhotoListPages(data.pages);
 
   return (
-    <MainLayout>
+    <PictureGalleryLayout currentPathname="/photos">
       <title>Iris // Photobook</title>
 
       {/* Image detail overlay comes to here */}
       <Outlet />
-      {photos != null && totalCount != null && (
-        <PhotoGrid
-          photos={photos}
-          totalCount={totalCount}
+      {photos != null && (
+        <PhotoShowCase
+          photos={photos.photos}
+          totalCount={photos.totalCount}
           onMoreRequested={handleMore}
-          onShiftClick={handlePhotoShiftClick}
-          selected={selectedPhotos}
         />
       )}
-
-      <SelectedPhotos selected={selectedPhotos} style={selectedNotice} />
-    </MainLayout>
+    </PictureGalleryLayout>
   );
 }
-
-const selectedNotice = css.raw({
-  position: "fixed",
-  left: 0,
-  right: 0,
-  bottom: 0,
-});

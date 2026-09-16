@@ -26,15 +26,15 @@ export const MainLayout: FC<Props> = ({ children }) => {
 const root = vstack({
   paddingX: {
     base: 4,
-    sm: 48,
+    sm: 96,
   },
   paddingY: {
     base: 24,
-    sm: 48,
+    sm: 64,
   },
   gap: {
-    base: 24,
-    sm: 24,
+    base: 12,
+    sm: 32,
   },
   alignItems: "start",
   maxWidth: "2000px",

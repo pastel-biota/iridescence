@@ -29,13 +29,14 @@ export const PhotoGrid: FC<Props> = ({
     return entry.contentRect.width >= 640;
   });
 
-  const [columnCount, gridSize] = useBasedOnResize(containerRef, (entry) => {
-    const width = entry.contentRect.width;
-    const minimumItemSize = (pc == true ? 200 : 150) + 2;
-    const columnCount = Math.max(1, Math.floor(width / minimumItemSize));
+  const [columnCount, gridSize] =
+    useBasedOnResize(containerRef, (entry) => {
+      const width = entry.contentRect.width;
+      const minimumItemSize = (pc == true ? 200 : 150) + 2;
+      const columnCount = Math.max(1, Math.floor(width / minimumItemSize));
 
-    return [columnCount, width / columnCount];
-  }) ?? [1, null];
+      return [columnCount, width / columnCount];
+    }) ?? ([1, null] as const);
 
   const virtualizer = useWindowVirtualizer({
     count: Math.ceil(totalCount / columnCount),

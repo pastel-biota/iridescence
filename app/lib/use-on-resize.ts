@@ -1,9 +1,14 @@
-import { type RefObject, useCallback, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 export function useOnResize(
   elementRef: Element | RefObject<Element | null>,
   fn: (entry: ResizeObserverEntry) => void,
 ) {
+  const fnRef = useRef(fn);
+  useEffect(() => {
+    fnRef.current = fn;
+  });
+
   useEffect(() => {
     const element =
       elementRef instanceof Element ? elementRef : elementRef.current;
@@ -20,14 +25,14 @@ export function useOnResize(
         );
       }
 
-      fn(entry);
+      fnRef.current(entry);
     });
     observer.observe(element);
 
     return () => {
       observer.disconnect();
     };
-  }, [elementRef, fn]);
+  }, [elementRef]);
 }
 
 export function useBasedOnResize<T>(
@@ -36,14 +41,9 @@ export function useBasedOnResize<T>(
 ): T | null {
   const [value, setValue] = useState<T | null>(null);
 
-  const updateState = useCallback(
-    (entry: ResizeObserverEntry) => {
-      setValue(fn(entry));
-    },
-    [fn],
-  );
-
-  useOnResize(elementRef, updateState);
+  useOnResize(elementRef, (entry) => {
+    setValue(fn(entry));
+  });
 
   return value;
 }

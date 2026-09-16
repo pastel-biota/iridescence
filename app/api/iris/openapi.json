@@ -119,6 +119,22 @@
                 "$ref": "#/components/schemas/TagIdentifier"
               }
             }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "The sort method.",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SortOrderSchema"
+                }
+              ]
+            }
           }
         ],
         "responses": {
@@ -817,6 +833,10 @@
       },
       "ReprocessResponse": {
         "default": null
+      },
+      "SortOrderSchema": {
+        "type": "string",
+        "enum": ["shot-time", "random"]
       },
       "SuccessfulResponse_GetPhotoMetaResponse": {
         "type": "object",
