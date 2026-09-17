@@ -1,8 +1,9 @@
-import type { FC, ReactNode } from "react";
+import { type FC, type ReactNode } from "react";
 import { Link } from "react-router";
 import { css, cva } from "styled-system/css";
 import { hstack } from "styled-system/patterns";
 
+import { isShownInTab } from "~/entities/tags/model";
 import { useTags } from "~/features/tags/query";
 
 import { MainLayout } from "./MainLayout";
@@ -21,11 +22,13 @@ export const PictureGalleryLayout: FC<Props> = ({
   const links = [
     { id: "home", href: "/", label: "ホーム" },
     { id: "all", href: "/photos", label: "ぜんぶ" },
-    ...(knownTags.data?.tagGroups ?? []).map((tagGroup) => ({
-      id: tagGroup.name,
-      href: `/t/${tagGroup.name}`,
-      label: tagGroup.display,
-    })),
+    ...(knownTags.data?.tagGroups ?? [])
+      .filter((tagGroup) => isShownInTab(tagGroup))
+      .map((tagGroup) => ({
+        id: tagGroup.name,
+        href: `/t/${tagGroup.name}`,
+        label: tagGroup.display,
+      })),
   ];
 
   return (

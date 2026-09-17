@@ -433,12 +433,18 @@ export interface components {
     };
     SyncResponse: Record<string, never>;
     TagDescriptionScheme: {
+      annotations: {
+        [key: string]: unknown;
+      };
       display: string;
       group_display?: string | null;
       ident: string;
       segments: [string, string];
     };
     TagGroupDescriptionScheme: {
+      annotations: {
+        [key: string]: unknown;
+      };
       display: string;
       name: string;
     };

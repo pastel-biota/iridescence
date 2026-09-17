@@ -1,23 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { irisQuery } from "~/api/iris/client";
-
-export type Tags = {
-  tags: TagDescriptions[];
-  tagGroups: TagGroupDescriptions[];
-};
-
-export type TagDescriptions = {
-  display: string;
-  groupDisplay?: string | null;
-  ident: string;
-  segments: [string, string];
-};
-
-export type TagGroupDescriptions = {
-  display: string;
-  name: string;
-};
+import type { Tags } from "~/entities/tags/model";
 
 export function useTags(): UseQueryResult<Tags> {
   return irisQuery.useQuery(
@@ -35,6 +19,7 @@ export function useTags(): UseQueryResult<Tags> {
             // Safety: API def has [string, string] as type but TypeScript thinks its string[]
             //         (I feel like not being readonly or const is widening the type)
             segments: tag.segments as [string, string],
+            annotations: tag.annotations,
           })),
           tagGroups: data.response.tag_groups,
         };

@@ -1,6 +1,6 @@
 import { type FC, useState } from "react";
 import { Link } from "react-router";
-import { css } from "styled-system/css";
+import { css, cva } from "styled-system/css";
 import { flex, grid, vstack } from "styled-system/patterns";
 
 import {
@@ -46,7 +46,7 @@ export const TagPreview: FC<Props> = ({ tagName, nameJp, nameEn }) => {
   return (
     <Link to={`/t/${tagName}`} className="group">
       <article
-        className={root}
+        className={root({ empty: tagPreviewPhotos.data.totalCount === 0 })}
         style={{ "--cmp-cover-color": coverImage?.fallbackColor }}
       >
         {coverImage && (
@@ -63,45 +63,64 @@ export const TagPreview: FC<Props> = ({ tagName, nameJp, nameEn }) => {
           <h2 className={nameJpText}>{nameJp}</h2>
           <p className={nameEnText}>{nameEn}</p>
         </hgroup>
-        <ul className={photoGrid}>
-          {gridPreview.map((photo, i) => (
-            <li className={gridPreviewElement}>
-              <img src={photo.image} alt="" className={gridPreviewPhoto} />
-              {i == tagPreviewPhotoLimit - 1 && (
-                <span className={gridPreviewEllipsis}>
-                  +{tagPreviewPhotos.data.totalCount - tagPreviewPhotoLimit}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+        {tagPreviewPhotos.data.totalCount === 0 && (
+          <p>まだ写真が登録されていません。</p>
+        )}
+        {tagPreviewPhotos.data.totalCount > 0 && (
+          <ul className={photoGrid}>
+            {gridPreview.map((photo, i) => (
+              <li className={gridPreviewElement}>
+                <img src={photo.image} alt="" className={gridPreviewPhoto} />
+                {i == tagPreviewPhotoLimit - 1 && (
+                  <span className={gridPreviewEllipsis}>
+                    +{tagPreviewPhotos.data.totalCount - tagPreviewPhotoLimit}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </article>
     </Link>
   );
 };
 
-const root = grid({
-  gridTemplateColumns: "minmax(80px, 1fr) 2fr",
-  gridTemplateRows: "auto 1fr",
-  gap: {
-    base: "12px 5%",
-    sm: "24px 5%",
-  },
-  alignItems: "start",
-  width: "100%",
-  padding: "8px",
-  borderRadius: "8px",
-  backgroundColor:
-    "color-mix(in oklch, var(--cmp-cover-color) 10%, transparent 90%)",
-  _groupHover: {
+const root = cva({
+  base: grid.raw({
+    gridTemplateColumns: "minmax(80px, 1fr) 2fr",
+    gridTemplateRows: "auto 1fr",
+    gap: {
+      base: "12px 5%",
+      sm: "24px 5%",
+    },
+    alignItems: "start",
+    width: "100%",
+    padding: "8px",
+    borderRadius: "8px",
     backgroundColor:
-      "color-mix(in oklch, var(--cmp-cover-color) 20%, transparent 80%)",
+      "color-mix(in oklch, var(--cmp-cover-color) 10%, transparent 90%)",
+    _groupHover: {
+      backgroundColor:
+        "color-mix(in oklch, var(--cmp-cover-color) 20%, transparent 80%)",
+    },
+    _groupFocus: {
+      backgroundColor:
+        "color-mix(in oklch, var(--cmp-cover-color) 20%, transparent 80%)",
+    },
+    transition: "background-color 100ms",
+  }),
+  variants: {
+    empty: {
+      true: {
+        border:
+          "2px solid color-mix(in oklch, {colors.brand.primary} 20%, transparent 80%)",
+        height: "100%",
+        gridTemplateColumns: "1fr",
+        "--cmp-cover-color": "#0003",
+        padding: "16px",
+      },
+    },
   },
-  _groupFocus: {
-    backgroundColor:
-      "color-mix(in oklch, var(--cmp-cover-color) 20%, transparent 80%)",
-  },
-  transition: "background-color 100ms",
 });
 
 const cover = css({

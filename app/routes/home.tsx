@@ -2,20 +2,12 @@ import { useMemo } from "react";
 import { css } from "styled-system/css";
 import { grid } from "styled-system/patterns";
 
+import { isPickedUpInMain } from "~/entities/tags/model";
 import { TagPreview } from "~/features/tags/components/TagPreview/TagPreview";
 import { useTags } from "~/features/tags/query";
 import { PictureGalleryLayout } from "~/layouts/PictureGalleryLayout";
-import { shuffle } from "~/lib/shuffle";
 
 import type { Route } from "./+types/home";
-
-// TODO: Make this able to be specified from the tag definition itself;
-const pickedUpTags = [
-  "flower/nemophila",
-  "sky/sunset",
-  "subject/plants",
-  "subject/sky",
-];
 
 export default function Home(_: Route.ComponentProps) {
   const knownTags = useTags();
@@ -25,9 +17,10 @@ export default function Home(_: Route.ComponentProps) {
       return undefined;
     }
 
-    return shuffle(knownTags.data.tags)
-      .filter((tag) => pickedUpTags.includes(tag.ident))
-      .slice(0, 10);
+    const pickedUp = knownTags.data.tags.filter((tag) => isPickedUpInMain(tag));
+    pickedUp.sort((a, b) => a.ident.localeCompare(b.ident));
+
+    return pickedUp;
   }, [knownTags.data]);
 
   return (

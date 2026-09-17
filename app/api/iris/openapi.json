@@ -1055,8 +1055,15 @@
       },
       "TagDescriptionScheme": {
         "type": "object",
-        "required": ["ident", "segments", "display"],
+        "required": ["ident", "segments", "display", "annotations"],
         "properties": {
+          "annotations": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
           "display": {
             "type": "string"
           },
@@ -1082,8 +1089,15 @@
       },
       "TagGroupDescriptionScheme": {
         "type": "object",
-        "required": ["name", "display"],
+        "required": ["name", "display", "annotations"],
         "properties": {
+          "annotations": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
           "display": {
             "type": "string"
           },
