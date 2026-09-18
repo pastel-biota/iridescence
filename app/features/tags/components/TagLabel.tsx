@@ -2,7 +2,9 @@ import { type FC } from "react";
 import { Link } from "react-router";
 import { flex, hstack } from "styled-system/patterns";
 
-import { type TagDescriptions, useTags } from "../query";
+import type { TagDescriptions } from "~/entities/tags/model";
+
+import { useTags } from "../query";
 
 type Props = {
   tag: string;
