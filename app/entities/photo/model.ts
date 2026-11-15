@@ -90,3 +90,5 @@ export function getImageRenderOption(
     fallbackColor: photo.representativeColor,
   };
 }
+
+export const knownRawExtensions = ["raf", "cr3", "cr2", "crw", "dng"];

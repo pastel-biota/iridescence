@@ -166,9 +166,9 @@
         "operationId": "new_photo",
         "requestBody": {
           "content": {
-            "application/octet-stream": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/BinaryBody"
+                "$ref": "#/components/schemas/FileForm"
               }
             }
           },
@@ -244,6 +244,66 @@
           },
           "400": {
             "description": "The parameter/body was invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_header": []
+          },
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/photos/file": {
+      "put": {
+        "summary": "Add related files to the photo",
+        "description": "Upload a photo payload and register. This triggers the image processing.\nNote that the response from this endpoint does not guarantee (and practically does not mean)\nthat the image has been generated. However representative_rgb is available, and the client can\nuse this value to show the placeholder for the uploaded photo, until the image is being\nprocessed.\n\nYou need to be logged in to use this endpoint.",
+        "operationId": "append_file",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FileForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The photo was updated, and the related file was saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessfulResponse_AddRelatedPhotoResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The request was valid, and no change was introduced"
+          },
+          "400": {
+            "description": "The parameter/body was invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "There already was a related file registered",
             "content": {
               "application/json": {
                 "schema": {
@@ -546,6 +606,18 @@
   },
   "components": {
     "schemas": {
+      "AddRelatedPhotoResponse": {
+        "type": "object",
+        "required": ["changed", "photo"],
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "photo": {
+            "$ref": "#/components/schemas/PhotoScheme"
+          }
+        }
+      },
       "BinaryBody": {
         "type": "string",
         "format": "binary",
@@ -567,6 +639,18 @@
       },
       "EntityName": {
         "type": "string"
+      },
+      "FileForm": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/BinaryBody"
+          },
+          "name": {
+            "type": ["string", "null"]
+          }
+        }
       },
       "GetPhotoMetaResponse": {
         "type": "object",
@@ -721,6 +805,26 @@
           }
         }
       },
+      "PhotoRelatedFile": {
+        "type": "object",
+        "required": ["file_name", "role"],
+        "properties": {
+          "file_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoRelatedFileRole"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "PhotoRelatedFileRole": {
+        "type": "string",
+        "enum": ["Original", "RAW"]
+      },
       "PhotoScheme": {
         "type": "object",
         "required": [
@@ -730,7 +834,8 @@
           "tags",
           "shot_datetime",
           "representative_color",
-          "properties"
+          "properties",
+          "files"
         ],
         "properties": {
           "federator": {
@@ -742,6 +847,18 @@
                 "$ref": "#/components/schemas/EntityName"
               }
             ]
+          },
+          "file_name_hint": {
+            "type": ["string", "null"]
+          },
+          "files": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PhotoRelatedFile"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "id": {
             "$ref": "#/components/schemas/Identifier",
@@ -837,6 +954,28 @@
       "SortOrderSchema": {
         "type": "string",
         "enum": ["shot-time", "random"]
+      },
+      "SuccessfulResponse_AddRelatedPhotoResponse": {
+        "type": "object",
+        "required": ["status", "response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["changed", "photo"],
+            "properties": {
+              "changed": {
+                "type": "boolean"
+              },
+              "photo": {
+                "$ref": "#/components/schemas/PhotoScheme"
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "example": "okay"
+          }
+        }
       },
       "SuccessfulResponse_GetPhotoMetaResponse": {
         "type": "object",

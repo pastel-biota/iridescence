@@ -2,7 +2,12 @@ import { atom, useStore } from "jotai";
 import type { Store } from "jotai/vanilla/store";
 
 import { tickUploadJob } from "./service";
-import { jobInProgress, newJobForFile, type UploadJob } from "./types";
+import {
+  jobInProgress,
+  newJobForFile,
+  type UploadJob,
+  type UploadStatus,
+} from "./types";
 
 export const uploadJobs = atom<UploadJob[]>([]);
 
@@ -31,6 +36,37 @@ function applyChangeToStore(store: Store, changes: UploadJobChange[]) {
   store.set(uploadJobs, newJob);
 }
 
+const sortStatusOrder: Record<UploadStatus["status"], number> = {
+  queued: 0,
+  uploading: 1,
+  done: 2,
+  error: 3,
+};
+
+function sortJob(original: UploadJob[]): UploadJob[] {
+  const queued = original.filter(
+    (job) => sortStatusOrder[job.status.status] == sortStatusOrder["queued"],
+  );
+  const alreadyOngoing = original.filter(
+    (job) => sortStatusOrder[job.status.status] >= sortStatusOrder["uploading"],
+  );
+
+  const rawImage = [];
+  const nonRawImage = [];
+
+  for (const image of queued) {
+    if (image.raw) {
+      rawImage.push(image);
+    } else {
+      nonRawImage.push(image);
+    }
+  }
+
+  const jobs = [...nonRawImage, ...rawImage, ...alreadyOngoing];
+
+  return jobs;
+}
+
 export function usePhotoUpload(abort: AbortSignal) {
   const store = useStore();
 
@@ -38,9 +74,9 @@ export function usePhotoUpload(abort: AbortSignal) {
     const jobs = store.get(uploadJobs);
 
     if (jobs.filter(jobInProgress).length === 0) {
-      store.set(uploadJobs, file.map(newJobForFile));
+      store.set(uploadJobs, sortJob(file.map(newJobForFile)));
     } else {
-      store.set(uploadJobs, [...jobs, ...file.map(newJobForFile)]);
+      store.set(uploadJobs, sortJob([...jobs, ...file.map(newJobForFile)]));
     }
 
     tickUpload();

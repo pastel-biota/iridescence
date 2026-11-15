@@ -7,17 +7,24 @@ import {
 import type { UploadConclusion } from "./types";
 
 export async function uploadFileToIris(
-  parameter: Omit<FileUploadParameters, "url">,
+  endpoint: "new-photo" | "related-file",
+  parameter: Omit<FileUploadParameters, "url" | "method">,
 ): Promise<UploadConclusion> {
   try {
     const upload = await uploadFile({
       ...parameter,
-      url: new URL("/photos", IRIS_BASE_URL),
+      url:
+        endpoint === "new-photo"
+          ? new URL("/photos", IRIS_BASE_URL)
+          : new URL("/photos/file", IRIS_BASE_URL),
+      method: endpoint === "new-photo" ? "POST" : "PUT",
     });
 
     switch (upload.status) {
+      case 200:
       case 201:
         return { status: "done", skipped: false };
+      case 304:
       case 409:
         return { status: "done", skipped: true };
       default:

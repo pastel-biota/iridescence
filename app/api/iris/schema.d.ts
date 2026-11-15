@@ -90,6 +90,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/photos/file": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Add related files to the photo
+     * @description Upload a photo payload and register. This triggers the image processing.
+     *     Note that the response from this endpoint does not guarantee (and practically does not mean)
+     *     that the image has been generated. However representative_rgb is available, and the client can
+     *     use this value to show the placeholder for the uploaded photo, until the image is being
+     *     processed.
+     *
+     *     You need to be logged in to use this endpoint.
+     */
+    put: operations["append_file"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/photos/meta": {
     parameters: {
       query?: never;
@@ -215,6 +241,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    AddRelatedPhotoResponse: {
+      changed: boolean;
+      photo: components["schemas"]["PhotoScheme"];
+    };
     /**
      * Format: binary
      * @example <Binary Data>
@@ -227,6 +257,10 @@ export interface components {
       status: string;
     };
     EntityName: string;
+    FileForm: {
+      file: components["schemas"]["BinaryBody"];
+      name?: string | null;
+    };
     GetPhotoMetaResponse: {
       photo: components["schemas"]["PhotoScheme"];
     };
@@ -292,8 +326,18 @@ export interface components {
     PhotoMetaModifyResponse: {
       photo: components["schemas"]["PhotoScheme"];
     };
+    PhotoRelatedFile: {
+      file_name: string;
+      role: components["schemas"]["PhotoRelatedFileRole"][];
+    };
+    /** @enum {string} */
+    PhotoRelatedFileRole: "Original" | "RAW";
     PhotoScheme: {
       federator?: null | components["schemas"]["EntityName"];
+      file_name_hint?: string | null;
+      files: {
+        [key: string]: components["schemas"]["PhotoRelatedFile"];
+      };
       /** @description Identifier assigned to the created photo. */
       id: components["schemas"]["Identifier"];
       /**
@@ -353,6 +397,14 @@ export interface components {
     ReprocessResponse: unknown;
     /** @enum {string} */
     SortOrderSchema: "shot-time" | "random";
+    SuccessfulResponse_AddRelatedPhotoResponse: {
+      response: {
+        changed: boolean;
+        photo: components["schemas"]["PhotoScheme"];
+      };
+      /** @example okay */
+      status: string;
+    };
     SuccessfulResponse_GetPhotoMetaResponse: {
       response: {
         photo: components["schemas"]["PhotoScheme"];
@@ -585,7 +637,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/octet-stream": components["schemas"]["BinaryBody"];
+        "multipart/form-data": components["schemas"]["FileForm"];
       };
     };
     responses: {
@@ -642,6 +694,55 @@ export interface operations {
       };
       /** @description The parameter/body was invalid */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClientError"];
+        };
+      };
+    };
+  };
+  append_file: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["FileForm"];
+      };
+    };
+    responses: {
+      /** @description The photo was updated, and the related file was saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuccessfulResponse_AddRelatedPhotoResponse"];
+        };
+      };
+      /** @description The request was valid, and no change was introduced */
+      304: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The parameter/body was invalid */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClientError"];
+        };
+      };
+      /** @description There already was a related file registered */
+      409: {
         headers: {
           [name: string]: unknown;
         };

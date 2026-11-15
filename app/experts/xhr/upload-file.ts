@@ -2,6 +2,7 @@ export type FileUploadParameters = {
   abort: AbortSignal;
   file: File;
   url: URL;
+  method: "POST" | "PUT";
   onProgress: (progress: FileUploadProgress) => void;
 };
 
@@ -73,11 +74,15 @@ export async function uploadFile(
     },
   );
 
-  request.open("POST", parameter.url);
+  const formData = new FormData();
+  formData.append("file", parameter.file);
+
+  request.open(parameter.method, parameter.url);
   request.withCredentials = true;
   request.responseType = "text";
   await connectionPromise;
 
-  request.send(parameter.file);
+  request.send(formData);
+
   return await fileUploadCompletePromise;
 }

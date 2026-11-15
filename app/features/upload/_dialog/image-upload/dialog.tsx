@@ -8,6 +8,7 @@ import {
 import { css } from "styled-system/css";
 import { flex, vstack } from "styled-system/patterns";
 
+import { knownRawExtensions } from "~/entities/photo/model";
 import { InputFile } from "~/experts/dom/components/InputFile";
 import { usePhotoUpload } from "~/features/upload/state";
 import { DialogLayout } from "~/layouts/DialogLayout";
@@ -52,7 +53,7 @@ export function ImageUploadDialog() {
     if (images.length < files.length) {
       const acknowledged = confirm(
         `ドロップされたファイル (${files.length.toString()} 個) の中に画像ではないファイルが含まれていました。` +
-          "RAW 画像など image/* MIME タイプ以外のファイルは処理できません。\n" +
+          "image/* MIME タイプ以外のファイルは処理できません (RAW 画像は image/* のはずです)。\n" +
           "\n" +
           `ドロップされたうち、${images.length.toString()} 個の画像ファイルのみ追加しますか?`,
       );
@@ -85,6 +86,11 @@ export function ImageUploadDialog() {
     ref.current?.requestClose();
   };
 
+  const allowedFileTypes = [
+    "image/*",
+    ...knownRawExtensions.map((ext) => `*.${ext}`),
+  ].join(";");
+
   return (
     <DialogLayout open={open} onClose={handleClose} style={root} ref={ref}>
       <form className={form}>
@@ -96,7 +102,7 @@ export function ImageUploadDialog() {
           <InputFile
             className={actualInput}
             onCancel={handleCancel}
-            accept="image/*"
+            accept={allowedFileTypes}
             multiple
             onChange={handleFileSelected}
           />

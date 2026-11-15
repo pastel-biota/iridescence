@@ -63,7 +63,7 @@ function pickNextJob(currentUploads: number, jobs: UploadJob[]): string[] {
 
 function executeFileUpload(job: UploadJob, ctx: UploadJobContext): UploadJob {
   queueMicrotask(() => {
-    void uploadFileToIris({
+    void uploadFileToIris(job.raw ? "related-file" : "new-photo", {
       abort: ctx.abort,
       file: job.file,
       onProgress: ({ ratio }) => {
