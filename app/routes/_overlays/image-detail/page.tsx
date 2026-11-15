@@ -134,7 +134,7 @@ export default function ImageDetailPage({
               }}
             />
             <time className={dateTime} dateTime={photo.shotTime.toISOString()}>
-              {getYMDText(photo.shotTime)}
+              {getDateTimeText(photo.shotTime)}
             </time>
             <ul
               className={hstack({
@@ -200,12 +200,15 @@ export default function ImageDetailPage({
   );
 }
 
-function getYMDText(date: Date): string {
-  const y = date.getFullYear().toString();
-  const m = (date.getMonth() + 1).toString().padStart(2, "0");
-  const d = date.getDate().toString().padStart(2, "0");
+function getDateTimeText(dateObj: Date): string {
+  const year = dateObj.getFullYear().toString();
+  const month = (dateObj.getMonth() + 1).toString().padStart(2, "0");
+  const date = dateObj.getDate().toString().padStart(2, "0");
 
-  return `${y}/${m}/${d}`;
+  const hour = dateObj.getHours().toString();
+  const minute = dateObj.getMinutes().toString().padStart(2, "0");
+
+  return `${year}/${month}/${date} ${hour}:${minute}`;
 }
 
 const root = css({
