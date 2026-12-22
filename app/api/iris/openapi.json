@@ -832,7 +832,6 @@
           "original_sha256",
           "images",
           "tags",
-          "shot_datetime",
           "representative_color",
           "properties",
           "files"
@@ -889,7 +888,8 @@
             "example": "#123456"
           },
           "shot_datetime": {
-            "type": "string"
+            "type": ["string", "null"],
+            "description": "`null` when the original image doesn't tell when it was shot."
           },
           "tags": {
             "type": "array",
@@ -901,7 +901,6 @@
       },
       "PropertiesSchema": {
         "type": "object",
-        "required": ["machine"],
         "properties": {
           "f_number": {
             "type": ["number", "null"],
@@ -934,7 +933,8 @@
             "example": "SIGMA"
           },
           "machine": {
-            "type": "string",
+            "type": ["string", "null"],
+            "description": "`null` when the original image doesn't tell the camera.",
             "example": "X-T4"
           },
           "shutter_speed": {

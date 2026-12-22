@@ -2,7 +2,8 @@ export type Photo = {
   id: string;
   images: Record<string, ImageMeta>;
   representativeColor: string;
-  shotTime: Date;
+  /** `null` when the original image doesn't tell when it was shot */
+  shotTime: Date | null;
   properties: PhotoProperties | undefined;
   tags: string[];
 };
@@ -23,7 +24,7 @@ export function latLngInComma([lat, lng]: LatLngTuple): string {
 
 export type PhotoProperties = {
   version: 1;
-  machine: string;
+  machine: string | null;
   lens: string | null;
   fNumber: number | null;
   focal: number | null;

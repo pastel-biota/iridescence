@@ -11,7 +11,8 @@ export function mapPhoto(photo: components["schemas"]["PhotoScheme"]): Photo {
     images: mapObject(photo.images, (key, image) =>
       mapImageReference(photo.id, key, image),
     ),
-    shotTime: new Date(photo.shot_datetime),
+    shotTime:
+      photo.shot_datetime != null ? new Date(photo.shot_datetime) : null,
     properties: photoProperties.safeParse(photo.properties).data,
     representativeColor: photo.representative_color,
     tags: photo.tags,
@@ -36,7 +37,7 @@ const photoProperties = z
   .object({
     _v: z.literal(1).optional(),
     gps_lng_lat: z.tuple([z.number(), z.number()]).optional().nullable(),
-    machine: z.string(),
+    machine: z.string().nullable(),
     lens: z.string().nullable(),
     f_number: z.number().nullable(),
     focal: z.number().nullable(),
