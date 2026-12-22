@@ -27,7 +27,7 @@ export function meta(args: Route.MetaArgs) {
   }
 
   const properties = [
-    photo.shotTime.toLocaleString(),
+    photo.shotTime?.toLocaleString(),
     photo.properties?.fNumber && `F${photo.properties.fNumber.toFixed(1)}`,
     photo.properties?.shutterSpeed &&
       `1/${photo.properties.shutterSpeed.toString()}`,
@@ -133,9 +133,14 @@ export default function ImageDetailPage({
                 backgroundColor: photo.representativeColor,
               }}
             />
-            <time className={dateTime} dateTime={photo.shotTime.toISOString()}>
-              {getDateTimeText(photo.shotTime)}
-            </time>
+            {photo.shotTime != null && (
+              <time
+                className={dateTime}
+                dateTime={photo.shotTime.toISOString()}
+              >
+                {getDateTimeText(photo.shotTime)}
+              </time>
+            )}
             <ul
               className={hstack({
                 gap: 4,
@@ -171,21 +176,21 @@ export default function ImageDetailPage({
                 fixation="prefix"
               />
             )}
-            {photo.properties?.fNumber != null && (
+            {photo.properties?.shutterSpeed != null && (
               <PropertyValue
                 affix="1/"
                 value={photo.properties.shutterSpeed}
                 fixation="prefix"
               />
             )}
-            {photo.properties?.fNumber != null && (
+            {photo.properties?.iso != null && (
               <PropertyValue
                 affix="ISO"
                 value={photo.properties.iso}
                 fixation="prefix"
               />
             )}
-            {photo.properties?.fNumber != null && (
+            {photo.properties?.focal != null && (
               <PropertyValue
                 affix="mm"
                 value={photo.properties.focal}

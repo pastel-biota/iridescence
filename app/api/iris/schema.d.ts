@@ -355,7 +355,8 @@ export interface components {
       properties: components["schemas"]["PropertiesSchema"];
       /** @example #123456 */
       representative_color: string;
-      shot_datetime: string;
+      /** @description `null` when the original image doesn't tell when it was shot. */
+      shot_datetime?: string | null;
       tags: components["schemas"]["TagIdentifier"][];
     };
     PropertiesSchema: {
@@ -383,8 +384,11 @@ export interface components {
       iso?: number | null;
       /** @example SIGMA */
       lens?: string | null;
-      /** @example X-T4 */
-      machine: string;
+      /**
+       * @description `null` when the original image doesn't tell the camera.
+       * @example X-T4
+       */
+      machine?: string | null;
       /**
        * Format: float
        * @example 400
